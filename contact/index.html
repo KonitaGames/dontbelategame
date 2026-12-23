@@ -530,6 +530,8 @@ textarea {
   background: #e89c00;
 }
 .submit-btn:active { transform: translateY(0); }
+.submit-error { margin-top: 12px; font-size: 0.9rem; font-weight: 600; color: #D93036; text-align: center; }
+.submit-error a { color: inherit; text-decoration: underline; }
 .submit-btn .btn-shimmer {
   position: absolute;
   top: 0; left: -100%;
@@ -866,6 +868,10 @@ main.pilot-main {
 
 /* ── PILOT SPLIT CARD ── */
 main.pilot-main { max-width: none; padding: 92px 0 0; }
+/* Main grows to fill short pages so the footer sits at the bottom of the window */
+body { display: flex; flex-direction: column; }
+main.pilot-main { flex: 1 0 auto; width: 100%; display: flex; flex-direction: column; align-items: stretch; }
+.pilot-stage { flex: 1 0 auto; }
 .pilot-stage { position: relative; z-index: 1; padding: 56px 24px 80px; }
 .pilot-stage::before {
   content: "";
@@ -932,8 +938,6 @@ main.pilot-main { max-width: none; padding: 92px 0 0; }
   .pilot-aside { padding: 28px 20px 24px; gap: 18px; }
 }
 @media (min-width: 961px) {
-  main.pilot-main { min-height: 100vh; display: flex; flex-direction: column; align-items: stretch; }
-  .pilot-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 28px 24px 32px; }
   .pilot-card { width: 100%; }
   .pilot-body { padding: 30px 48px 32px; }
   .pilot-aside { padding: 40px 36px 30px; }
@@ -941,9 +945,19 @@ main.pilot-main { max-width: none; padding: 92px 0 0; }
   .pilot-body .form-section-label:not(:first-child) { margin-top: 18px; }
   .pilot-body .form-group { margin-bottom: 8px; }
   .pilot-body input, .pilot-body select, .pilot-body textarea { padding-top: 10px; padding-bottom: 10px; }
-  .pilot-body textarea { min-height: 76px; }
+  .pilot-body textarea { min-height: 180px; }
   .pilot-body .form-consent { margin-top: 14px; }
   .pilot-body .submit-btn { padding: 13px; }
+}
+/* Roomier form spacing on wider screens, so the card has more presence */
+@media (min-width: 761px) {
+  .pilot-body { padding-top: 60px; padding-bottom: 60px; }
+  .pilot-body .form-group { margin-bottom: 18px; }
+  .pilot-body .form-section-label { margin-bottom: 22px; }
+  .pilot-body .form-section-label:not(:first-child) { margin-top: 44px; }
+  .pilot-body input, .pilot-body select { padding-top: 13px; padding-bottom: 13px; }
+  .pilot-body .form-consent { margin-top: 32px; }
+  .pilot-body .submit-btn { margin-top: 8px; }
 }
 </style>
 <!-- BEGIN seo-dropin -->
@@ -976,16 +990,16 @@ main.pilot-main { max-width: none; padding: 92px 0 0; }
         <img src="../Logo.png" alt="Don't Be Late!" style="height:55px;width:auto;">
       </a>
       <div class="nav-links">
-        <!-- <div class="nav-item">
+        <div class="nav-item">
           <button type="button" class="nav-link" aria-haspopup="true">Parents <svg class="nav-caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="nav-dropdown">
             <div class="nav-dropdown-menu">
+              <a href="../parent/dashboard/">My Account</a>
+              <a href="../parents/">Overview</a>
               <a href="../membership/">Explore Memberships</a>
-              <a href="#">Parent Account</a>
-              <a href="../play/">Get Don't Be Late! for Your Child</a>
             </div>
           </div>
-        </div> -->
+        </div>
         <div class="nav-item">
           <button type="button" class="nav-link" aria-haspopup="true">Teachers <svg class="nav-caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="nav-dropdown">
@@ -1024,7 +1038,7 @@ main.pilot-main { max-width: none; padding: 92px 0 0; }
     <div class="pilot-body">
     <!-- FORM -->
     <div id="formView">
-      <form id="pilotForm" action="https://formspree.io/f/xlgplwoo" method="POST" novalidate>
+      <form id="pilotForm" action="https://us-central1-don-t-be-late-e3d9b.cloudfunctions.net/submitForm" method="POST" novalidate>
         <input type="hidden" name="_subject" value="New contact message">
         <input type="hidden" name="formType" value="contact">
 
@@ -1090,6 +1104,7 @@ main.pilot-main { max-width: none; padding: 92px 0 0; }
           <span class="btn-shimmer"></span>
           Send Message
         </button>
+        <p class="submit-error" id="submitError" role="alert" hidden></p>
 
 
       </form>
@@ -1223,9 +1238,11 @@ document.getElementById('pilotForm').addEventListener('submit', function(e) {
   const btn = this.querySelector('.submit-btn');
   btn.innerHTML = 'Submitting…';
   btn.disabled = true;
+  const submitError = document.getElementById('submitError');
+  submitError.hidden = true;
 
-  // Send to Formspree endpoint
-  const formData = new FormData(this);
+  // Send to the site's form handler
+  const formData = new URLSearchParams(new FormData(this));
   fetch(this.action, {
     method: 'POST',
     body: formData,
@@ -1245,7 +1262,8 @@ document.getElementById('pilotForm').addEventListener('submit', function(e) {
     .catch(() => {
       btn.disabled = false;
       btn.innerHTML = 'Send Message';
-      alert('There was a problem submitting the form. Please try again or email support@dontbelategame.com');
+      submitError.innerHTML = "Something went wrong and your message wasn't sent. Please try again, or email <a href=\"mailto:support@dontbelategame.com\">support@dontbelategame.com</a>.";
+      submitError.hidden = false;
     });
 });
 
