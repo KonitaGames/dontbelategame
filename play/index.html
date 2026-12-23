@@ -554,6 +554,21 @@
     const progressFill = document.getElementById('progressFill');
     let unityInstance = null;
 
+    // Unity renders at the canvas's CSS size times the device pixel ratio, so a
+    // full-window canvas on a high-density screen can be several times the pixels
+    // of a 1080p one. Lower the ratio so the canvas stays within MAX_RENDER_PIXELS,
+    // but never below 1 so standard-density screens are unaffected.
+    const MAX_RENDER_PIXELS = 2500000;
+    function renderPixelRatio() {
+      const cssPixels = (canvas.clientWidth || window.innerWidth) * (canvas.clientHeight || window.innerHeight);
+      const screenRatio = window.devicePixelRatio || 1;
+      if (!cssPixels) return screenRatio;
+      return Math.max(1, Math.min(screenRatio, Math.sqrt(MAX_RENDER_PIXELS / cssPixels)));
+    }
+    window.addEventListener('resize', () => {
+      if (unityInstance && unityInstance.Module) unityInstance.Module.devicePixelRatio = renderPixelRatio();
+    });
+
     // Anonymous load-time and error counters for the admin page (no user info is sent).
     // Wrapped so a blocked or failed request can never affect the game.
     const loadStartedAt = performance.now();
@@ -587,6 +602,7 @@
           companyName: 'KonitaGames',
           productName: 'dont-be-late',
           productVersion: '0.1.2',
+          devicePixelRatio: renderPixelRatio(),
         }, (progress) => {
           progressFill.style.width = (progress * 100) + '%';
         }).then((instance) => {
