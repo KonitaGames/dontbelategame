@@ -884,23 +884,23 @@
         </div>
         <img src="../faq-character.jpg" alt="" class="faq-art" width="240" height="240" loading="lazy">
       </div>
-      <details>
+      <details name="parent-faq">
         <summary>How much does it cost?</summary>
         <p>Creating an account is free. For more, a membership covers one child: <strong>Plus+</strong> is $6.99 a month or $55.99 a year, and <strong>Pro</strong> is $11.99 a month or $99.99 a year. <a href="../membership/">Compare memberships</a>.</p>
       </details>
-      <details>
+      <details name="parent-faq">
         <summary>What ages is it for?</summary>
         <p>Grades 1 to 8. The questions follow the Common Core math standards, so they line up with what your child is learning in class. <a href="../curriculum/">See the curriculum by grade</a>.</p>
       </details>
-      <details>
+      <details name="parent-faq">
         <summary>What devices does it work on?</summary>
         <p>Right now it plays in a web browser on a computer, Chromebook or tablet, with nothing to download. On a phone, turn it sideways to play. Apps for iPhone, iPad and Android are coming soon, and you can join the waitlist above to hear when they're ready.</p>
       </details>
-      <details>
+      <details name="parent-faq">
         <summary>What do you do with my child's data?</summary>
         <p>Kids sign up with a first name and last initial only, and student accounts have no email. We save their answers and progress so they can pick up where they left off, and so you or their teacher can see how they're doing. We never sell it or use it for ads, and there's no chat or public profile. You can ask for a copy or deletion anytime in the app under Settings &gt; Data &amp; Privacy, or by emailing <a href="mailto:support@dontbelategame.com">support@dontbelategame.com</a>. Read the full <a href="../privacy/">Privacy Policy</a>.</p>
       </details>
-      <details>
+      <details name="parent-faq">
         <summary>How do I cancel?</summary>
         <p>Cancel anytime from your <a href="../parent/dashboard/">parent dashboard</a>, and your child keeps access until the end of the period you paid for. If you bought in the App Store or Google Play, cancel there.</p>
       </details>
@@ -1029,5 +1029,14 @@
 </script>
 
 <script src="/nav-mobile.js"></script>
+  <script>
+    // Opening one FAQ question closes the others (for browsers without
+    // support for the details name attribute).
+    document.querySelectorAll('#faq details').forEach(function (d, _, all) {
+      d.addEventListener('toggle', function () {
+        if (d.open) all.forEach(function (o) { if (o !== d) o.open = false; });
+      });
+    });
+  </script>
 </body>
 </html>
