@@ -421,6 +421,71 @@
   .btn[disabled] { opacity: 0.45; pointer-events: none; }
 
 
+  /* ── ROTATE PROMPT (upright touch screens) ── */
+  .rotate-prompt {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 32px;
+    text-align: center;
+    color: #fff;
+    background: url('../../play-loading-bg.jpg') center / cover no-repeat, #4FC3EA;
+  }
+  @media (orientation: portrait) and (pointer: coarse) {
+    .rotate-prompt { display: flex; }
+  }
+  .rotate-icon {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 6px;
+    color: #fff;
+    filter: drop-shadow(0 4px 0 rgba(11,37,64,0.35)) drop-shadow(0 8px 16px rgba(11,37,64,0.3));
+    animation: rotate-hint-turn 2.4s ease-in-out infinite;
+  }
+  @keyframes rotate-hint-turn {
+    0%, 20%   { transform: rotate(0deg); }
+    45%, 70%  { transform: rotate(-90deg); }
+    95%, 100% { transform: rotate(0deg); }
+  }
+  .rotate-title {
+    font-family: 'Alphakind', var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-shadow: 0 3px 0 rgba(11,37,64,0.35), 0 6px 18px rgba(11,37,64,0.3);
+  }
+  .rotate-sub {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-shadow: 0 2px 8px rgba(11,37,64,0.5);
+  }
+  .rotate-hint {
+    max-width: 300px;
+    margin-top: 10px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: #fff;
+    color: #0B2540;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    box-shadow: 0 6px 0 rgba(11,37,64,0.2), 0 10px 24px rgba(11,37,64,0.2);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .rotate-hint.show { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rotate-icon { animation: none; }
+  }
+
   @media (max-width: 760px) {
     nav { padding: 12px 16px; }
     nav img { height: 40px !important; }
@@ -535,6 +600,16 @@
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <p class="ph-sub"></p>
     </div>
+
+    <div class="rotate-prompt" id="rotatePrompt" role="dialog" aria-labelledby="rotateTitle">
+      <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="rgba(255,255,255,0.25)"/>
+        <line x1="10.5" y1="18" x2="13.5" y2="18"/>
+      </svg>
+      <div class="rotate-title" id="rotateTitle">Turn your phone sideways</div>
+      <p class="rotate-sub">The dashboard opens as soon as you turn it.</p>
+      <p class="rotate-hint" id="rotateHint">Not rotating? Your phone's rotation lock might be on.</p>
+    </div>
   </div>
 
   <script>
@@ -553,6 +628,33 @@
     const loading = document.getElementById('gameLoading');
     const progressFill = document.getElementById('progressFill');
     let unityInstance = null;
+
+    // Phones held upright see the rotate prompt (shown by CSS) until they turn
+    // sideways; the rotation-lock hint appears if it is still up after a few seconds.
+    const rotateHint = document.getElementById('rotateHint');
+    const uprightTouch = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+    let rotateHintTimer = null;
+    function updateRotateHint() {
+      clearTimeout(rotateHintTimer);
+      rotateHint.classList.remove('show');
+      if (uprightTouch.matches) rotateHintTimer = setTimeout(() => rotateHint.classList.add('show'), 4000);
+    }
+    uprightTouch.addEventListener('change', updateRotateHint);
+    updateRotateHint();
+
+    // Browsers that allow it (Chrome on Android) go full screen and lock to
+    // landscape on the first tap; others, such as iPhone Safari, reject these
+    // calls and rely on the rotate prompt.
+    window.addEventListener('pointerdown', async function lockLandscape(e) {
+      if (e.pointerType !== 'touch') return;
+      window.removeEventListener('pointerdown', lockLandscape);
+      if (!screen.orientation || !screen.orientation.lock || !document.documentElement.requestFullscreen) return;
+      try {
+        await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+        await screen.orientation.lock('landscape');
+      } catch (err) {}
+    });
+
 
     // Anonymous load-time and error counters for the admin page (no user info is sent).
     // Wrapped so a blocked or failed request can never affect the game.
