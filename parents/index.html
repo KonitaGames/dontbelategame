@@ -656,14 +656,24 @@
   .waitlist-status a { color: var(--primary); }
   .waitlist-done { font-weight: 700; font-size: 1.05rem; color: #087A47; background: rgba(13,176,103,0.10); border-radius: 12px; padding: 16px 20px; }
 
-  /* Parent FAQ: full-width rows with a plus that turns into a minus */
-  .faq { max-width: 860px; margin: 112px auto 0; }
+  /* Parent FAQ: logo and heading on the left, character on the right, full-width rows */
+  .faq { width: 100%; max-width: 1100px; margin: 120px auto 0; text-align: left; }
+  .faq-head { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 40px; padding: 0 24px; }
+  .faq-logo { display: block; height: 44px; width: auto; margin-bottom: 14px; }
   .faq h2 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(1.6rem, 2.6vw, 2rem);
-    text-align: center;
-    margin-bottom: 32px;
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .faq-art {
+    flex-shrink: 0;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e6f4fd;
   }
   .faq details { border-bottom: 1px solid var(--border); }
   .faq details:first-of-type { border-top: 1px solid var(--border); }
@@ -673,35 +683,39 @@
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 28px 4px;
-    font-weight: 700;
-    font-size: 1.15rem;
+    padding: 32px 24px;
+    font-weight: 600;
+    font-size: 1.3rem;
     cursor: pointer;
+    transition: color 0.18s;
   }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary::after {
     content: "";
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     background:
-      linear-gradient(var(--primary), var(--primary)) center / 16px 2.5px no-repeat,
-      linear-gradient(var(--primary), var(--primary)) center / 2.5px 16px no-repeat;
+      linear-gradient(#94a3b8, #94a3b8) center / 20px 3px no-repeat,
+      linear-gradient(#94a3b8, #94a3b8) center / 3px 20px no-repeat;
   }
   .faq details[open] summary::after {
-    background: linear-gradient(var(--primary), var(--primary)) center / 16px 2.5px no-repeat;
+    background: linear-gradient(#94a3b8, #94a3b8) center / 20px 3px no-repeat;
   }
   .faq summary:hover { color: var(--primary); }
-  .faq details { text-align: left; }
-  .faq details p { padding: 0 48px 28px 4px; margin-top: -8px; color: var(--muted); line-height: 1.7; }
+  .faq details p { padding: 0 72px 32px 24px; margin-top: -8px; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
   .faq details p strong { color: var(--text); }
   .faq a { color: var(--primary); font-weight: 700; text-decoration: none; }
   .faq a:hover { text-decoration: underline; }
-  .faq-more { margin-top: 32px; text-align: center; color: var(--muted); font-size: 0.95rem; }
+  .faq-more { margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.95rem; }
   @media (max-width: 760px) {
     .faq { margin-top: 72px; }
-    .faq summary { padding: 22px 4px; font-size: 1.05rem; }
-    .faq details p { padding-right: 4px; }
+    .faq-head { gap: 16px; margin-bottom: 24px; padding: 0 8px; }
+    .faq-logo { height: 32px; margin-bottom: 10px; }
+    .faq h2 { font-size: 2rem; }
+    .faq-art { width: 110px; height: 110px; }
+    .faq summary { padding: 22px 8px; font-size: 1.08rem; }
+    .faq details p { padding: 0 8px 24px; font-size: 1rem; }
   }
   @media (max-width: 760px) {
     .app-waitlist { margin-top: 64px; padding: 36px 20px 28px; }
@@ -863,7 +877,13 @@
     </section>
 
     <section class="faq" id="faq" aria-labelledby="faqTitle">
-      <h2 id="faqTitle">Frequently Asked Questions</h2>
+      <div class="faq-head">
+        <div>
+          <img src="../Logo.png" alt="Don't Be Late!" class="faq-logo">
+          <h2 id="faqTitle">Frequently Asked Questions</h2>
+        </div>
+        <img src="../faq-character.jpg" alt="" class="faq-art" width="240" height="240" loading="lazy">
+      </div>
       <details>
         <summary>How much does it cost?</summary>
         <p>Creating an account is free. For more, a membership covers one child: <strong>Plus+</strong> is $6.99 a month or $55.99 a year, and <strong>Pro</strong> is $11.99 a month or $99.99 a year. <a href="../membership/">Compare memberships</a>.</p>
