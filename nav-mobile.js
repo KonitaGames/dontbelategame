@@ -53,9 +53,15 @@
     list.id = 'nm-links-' + i;
     list.hidden = true;
     menu.querySelectorAll('a').forEach(function (a) { list.appendChild(a.cloneNode(true)); });
+    // Opening a section closes any other open one, so only one is open at a time.
     heading.addEventListener('click', function () {
-      list.hidden = !list.hidden;
-      heading.setAttribute('aria-expanded', String(!list.hidden));
+      var opening = list.hidden;
+      panel.querySelectorAll('.nm-links').forEach(function (l) {
+        l.hidden = true;
+        l.previousElementSibling.setAttribute('aria-expanded', 'false');
+      });
+      list.hidden = !opening;
+      heading.setAttribute('aria-expanded', String(opening));
     });
     group.appendChild(heading);
     group.appendChild(list);
