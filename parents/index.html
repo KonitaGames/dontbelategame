@@ -655,6 +655,68 @@
   .waitlist-status:empty { display: none; }
   .waitlist-status a { color: var(--primary); }
   .waitlist-done { font-weight: 700; font-size: 1.05rem; color: #087A47; background: rgba(13,176,103,0.10); border-radius: 12px; padding: 16px 20px; }
+
+  /* Parent FAQ: logo and heading on the left, character on the right, full-width rows */
+  .faq { width: 100%; max-width: 1100px; margin: 120px auto 0; text-align: left; }
+  .faq-head { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 40px; padding: 0 24px; }
+  .faq-logo { display: block; height: 44px; width: auto; margin-bottom: 14px; }
+  .faq h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    line-height: 1.1;
+    color: var(--text);
+  }
+  .faq-art {
+    flex-shrink: 0;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e6f4fd;
+  }
+  .faq details { border-bottom: 1px solid var(--border); }
+  .faq details:first-of-type { border-top: 1px solid var(--border); }
+  .faq summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px 24px;
+    font-weight: 600;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: color 0.18s;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background:
+      linear-gradient(#94a3b8, #94a3b8) center / 20px 3px no-repeat,
+      linear-gradient(#94a3b8, #94a3b8) center / 3px 20px no-repeat;
+  }
+  .faq details[open] summary::after {
+    background: linear-gradient(#94a3b8, #94a3b8) center / 20px 3px no-repeat;
+  }
+  .faq summary:hover { color: var(--primary); }
+  .faq details p { padding: 0 72px 32px 24px; margin-top: -8px; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+  .faq details p strong { color: var(--text); }
+  .faq a { color: var(--primary); font-weight: 700; text-decoration: none; }
+  .faq a:hover { text-decoration: underline; }
+  .faq-more { margin-top: 36px; text-align: center; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 760px) {
+    .faq { margin-top: 72px; }
+    .faq-head { gap: 16px; margin-bottom: 24px; padding: 0 8px; }
+    .faq-logo { height: 32px; margin-bottom: 10px; }
+    .faq h2 { font-size: 2rem; }
+    .faq-art { width: 110px; height: 110px; }
+    .faq summary { padding: 22px 8px; font-size: 1.08rem; }
+    .faq details p { padding: 0 8px 24px; font-size: 1rem; }
+  }
   @media (max-width: 760px) {
     .app-waitlist { margin-top: 64px; padding: 36px 20px 28px; }
     .waitlist-field, .waitlist-field-device { flex: 1 1 100%; }
@@ -696,6 +758,7 @@
               <a href="../parent/dashboard/">My Account</a>
               <a href="./">Overview</a>
               <a href="../membership/">Explore Memberships</a>
+              <a href="#faq">FAQ</a>
             </div>
           </div>
         </div>
@@ -811,6 +874,37 @@
       </form>
       <p class="waitlist-status" id="waitlistStatus" role="alert"></p>
       <p class="waitlist-note">For parents. We'll only use your email to tell you when the app launches.</p>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faqTitle">
+      <div class="faq-head">
+        <div>
+          <img src="../Logo.png" alt="Don't Be Late!" class="faq-logo">
+          <h2 id="faqTitle">Frequently Asked Questions</h2>
+        </div>
+        <img src="../faq-character.jpg" alt="" class="faq-art" width="240" height="240" loading="lazy">
+      </div>
+      <details name="parent-faq">
+        <summary>What curriculum does Don't Be Late! use?</summary>
+        <p>The questions follow the Common Core math standards for grades 1 to 8, so they line up with what your child is learning in class. <a href="../curriculum/">See the curriculum by grade</a>.</p>
+      </details>
+      <details name="parent-faq">
+        <summary>What ages is it for?</summary>
+        <p>Kids in grades 1 to 8. Each grade has its own chapters, so your child practices the math for their grade.</p>
+      </details>
+      <details name="parent-faq">
+        <summary>What devices does it work on?</summary>
+        <p>It works on all devices: computers, Chromebooks, tablets and phones. It plays right in a web browser, with nothing to download. Apps for iPhone, iPad and Android are coming soon, and you can join the waitlist above to hear when they're ready.</p>
+      </details>
+      <details name="parent-faq">
+        <summary>How can I see my child's progress?</summary>
+        <p>Link your child in your parent account to follow how they're doing. Plus+ includes weekly reports, and Pro includes the full parent dashboard. <a href="../membership/">Compare memberships</a>.</p>
+      </details>
+      <details name="parent-faq">
+        <summary>My child's school uses Don't Be Late! Do I need a membership?</summary>
+        <p>Probably not. Link your child in your parent account to see if their school plan covers them.</p>
+      </details>
+      <p class="faq-more">More questions? Email <a href="mailto:support@dontbelategame.com">support@dontbelategame.com</a></p>
     </section>
 
     </div>
@@ -935,5 +1029,14 @@
 </script>
 
 <script src="/nav-mobile.js"></script>
+  <script>
+    // Opening one FAQ question closes the others (for browsers without
+    // support for the details name attribute).
+    document.querySelectorAll('#faq details').forEach(function (d, _, all) {
+      d.addEventListener('toggle', function () {
+        if (d.open) all.forEach(function (o) { if (o !== d) o.open = false; });
+      });
+    });
+  </script>
 </body>
 </html>
