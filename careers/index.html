@@ -763,6 +763,7 @@
           <form id="careersForm" action="https://us-central1-don-t-be-late-e3d9b.cloudfunctions.net/submitForm" method="POST">
             <input type="hidden" name="_subject" value="New careers message">
             <input type="hidden" name="formType" value="careers">
+            <input type="hidden" name="_ts">
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
             <label for="cName">Your Name <span class="req">*</span></label>
             <input id="cName" name="name" type="text" placeholder="Your Name" autocomplete="name" required autofocus>
@@ -776,6 +777,7 @@
               <button type="button" class="btn btn-outline" data-close-careers>Cancel</button>
             </div>
           </form>
+          <script>document.getElementById('careersForm').elements._ts.value = Date.now();</script>
         </div>
         <div id="careersSuccess" class="msg-success" hidden>
           <h2>Message sent!</h2>

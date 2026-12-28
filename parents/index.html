@@ -855,6 +855,7 @@
       <form id="waitlistForm" class="waitlist-form" action="https://us-central1-don-t-be-late-e3d9b.cloudfunctions.net/submitForm" method="POST" novalidate>
         <input type="hidden" name="_subject" value="App waitlist">
         <input type="hidden" name="formType" value="waitlist">
+        <input type="hidden" name="_ts">
         <input type="text" name="_gotcha" class="waitlist-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="waitlist-field">
           <label for="waitlistEmail">Your email</label>
@@ -871,6 +872,7 @@
         </div>
         <button type="submit" class="btn btn-primary">Join the waitlist</button>
       </form>
+      <script>document.getElementById('waitlistForm').elements._ts.value = Date.now();</script>
       <p class="waitlist-status" id="waitlistStatus" role="alert"></p>
       <p class="waitlist-note">For parents. We'll only use your email to tell you when the app launches.</p>
     </section>
