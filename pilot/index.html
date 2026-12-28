@@ -946,6 +946,7 @@ main.pilot-main { flex: 1 0 auto; width: 100%; display: flex; flex-direction: co
   .pilot-body { padding: 28px 20px 32px; }
   .pilot-aside { padding: 28px 20px 24px; gap: 18px; }
 }
+  .form-gotcha { position: absolute; left: -9999px; }
 </style>
 <!-- BEGIN seo-dropin -->
 <link rel="canonical" href="https://www.dontbelategame.com/pilot/">
@@ -1033,6 +1034,8 @@ main.pilot-main { flex: 1 0 auto; width: 100%; display: flex; flex-direction: co
       <form id="pilotForm" action="https://us-central1-don-t-be-late-e3d9b.cloudfunctions.net/submitForm" method="POST" novalidate>
         <input type="hidden" name="_subject" value="New pilot request">
         <input type="hidden" name="formType" value="pilot">
+        <input type="hidden" name="_ts">
+        <input type="text" name="_gotcha" class="form-gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <!-- CONTACT INFO -->
         <h2 class="form-section-label"><svg class="fs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.4-2.3 3.5-3.4 6-3.4s4.6 1.1 6 3.4"/></svg>Your information</h2>
@@ -1107,6 +1110,7 @@ main.pilot-main { flex: 1 0 auto; width: 100%; display: flex; flex-direction: co
 
 
       </form>
+      <script>document.getElementById('pilotForm').elements._ts.value = Date.now();</script>
     </div>
 
     <!-- SUCCESS -->

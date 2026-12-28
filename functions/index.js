@@ -3,6 +3,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const logger = require('firebase-functions/logger');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { createHash } = require('crypto');
 const { Resend } = require('resend');
 
 initializeApp();
@@ -16,6 +17,10 @@ const MAX_EMAIL_ATTEMPTS = 24;
 const RETRY_BATCH = 50;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const QUOTA_ALERT_DOC = 'alerts/resendQuota';
+const MIN_FILL_MS = 3000;
+const MAX_PAGE_AGE_MS = 24 * 60 * 60 * 1000;
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 // Searched for by the Cloud Monitoring alert policy; keep it unchanged.
 const QUOTA_LOG_MARKER = 'RESEND_QUOTA_EXCEEDED';
 
@@ -25,6 +30,16 @@ const DEFAULT_SUBJECTS = {
   quote: 'New quote request',
   careers: 'New careers message',
   waitlist: 'New app waitlist signup',
+};
+
+// Fields each form always sends when filled in on the site. Bots posting directly
+// to the function usually leave some of them out.
+const REQUIRED_FIELDS = {
+  contact: ['name', 'email', 'role', 'topic', 'message', 'consent'],
+  pilot: ['name', 'email', 'role', 'zip', 'consent'],
+  quote: ['name', 'email', 'role', 'zip', 'planType', 'students', 'consent'],
+  careers: ['name', 'email', 'message'],
+  waitlist: ['email'],
 };
 
 function escapeHtml(value) {
@@ -54,6 +69,44 @@ function renderEmail(fields) {
       `<td style="padding:6px 12px;white-space:pre-wrap">${escapeHtml(value)}</td></tr>`)
     .join('');
   return `<table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`;
+}
+
+// Returns why a submission looks automated, or null when it looks like a person.
+// `_ts` is the page-load time in milliseconds, set by the page's script.
+function blockReason(body, fields, formType) {
+  const missing = REQUIRED_FIELDS[formType].find((key) => !fields[key]);
+  if (missing) return `missing ${missing}`;
+  const loadedAt = Number(body._ts);
+  if (!body._ts || !Number.isFinite(loadedAt)) return 'no page timestamp';
+  const age = Date.now() - loadedAt;
+  if (age < MIN_FILL_MS) return 'sent too fast';
+  if (age > MAX_PAGE_AGE_MS) return 'page timestamp too old';
+  return null;
+}
+
+// Counts submissions per IP (stored only as a hash) in hourly windows. Returns true
+// once an IP goes over the limit. Lets the submission through if Firestore fails.
+async function overRateLimit(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const ip = forwarded || req.ip || '';
+  if (!ip) return false;
+  const ref = getFirestore().collection('rateLimits').doc(createHash('sha256').update(ip).digest('hex'));
+  try {
+    return await getFirestore().runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const now = Date.now();
+      const data = snap.exists ? snap.data() : null;
+      if (!data || now - data.windowStart >= RATE_LIMIT_WINDOW_MS) {
+        tx.set(ref, { windowStart: now, count: 1 });
+        return false;
+      }
+      tx.update(ref, { count: FieldValue.increment(1) });
+      return data.count + 1 > RATE_LIMIT_MAX;
+    });
+  } catch (err) {
+    logger.error('Rate limit check failed', err);
+    return false;
+  }
 }
 
 // Error thrown when Resend refuses to send. `quota` is 'daily' or 'monthly' when the
@@ -156,13 +209,17 @@ exports.submitForm = onRequest(
     const fields = cleanFields(body);
     const formType = DEFAULT_SUBJECTS[fields.formType] ? fields.formType : 'contact';
 
-    // The waitlist only asks for an email; every other form also needs a name.
-    if (!fields.email || !EMAIL_RE.test(fields.email)) {
+    if (fields.email && !EMAIL_RE.test(fields.email)) {
       res.status(400).json({ ok: false, error: 'A valid email is required' });
       return;
     }
-    if (formType !== 'waitlist' && !fields.name) {
-      res.status(400).json({ ok: false, error: 'Name is required' });
+
+    // Likely bots get the same success reply as people, so they don't retry, but
+    // nothing is saved or emailed.
+    const reason = blockReason(body, fields, formType) || (await overRateLimit(req) ? 'rate limited' : null);
+    if (reason) {
+      logger.info('Blocked form submission', { reason, formType });
+      res.json({ ok: true });
       return;
     }
     const subject = typeof body._subject === 'string' && body._subject.trim()
@@ -220,6 +277,12 @@ exports.retryFailedEmails = onSchedule(
     let sent = 0;
     for (const doc of due) {
       const data = doc.data();
+      // Saved before the spam checks existed and missing a field every real form sends.
+      const required = REQUIRED_FIELDS[data.formType] || REQUIRED_FIELDS.contact;
+      if (required.some((key) => !(data.fields || {})[key])) {
+        await doc.ref.update({ emailStatus: 'spam' }).catch((err) => logger.error('Failed to mark spam', err));
+        continue;
+      }
       const attempts = (data.emailAttempts || 0) + 1;
       try {
         await sendSubmissionEmail(data.fields || {}, data.subject || DEFAULT_SUBJECTS[data.formType] || DEFAULT_SUBJECTS.contact);
