@@ -277,6 +277,12 @@ exports.retryFailedEmails = onSchedule(
     let sent = 0;
     for (const doc of due) {
       const data = doc.data();
+      // Saved before the spam checks existed and missing a field every real form sends.
+      const required = REQUIRED_FIELDS[data.formType] || REQUIRED_FIELDS.contact;
+      if (required.some((key) => !(data.fields || {})[key])) {
+        await doc.ref.update({ emailStatus: 'spam' }).catch((err) => logger.error('Failed to mark spam', err));
+        continue;
+      }
       const attempts = (data.emailAttempts || 0) + 1;
       try {
         await sendSubmissionEmail(data.fields || {}, data.subject || DEFAULT_SUBJECTS[data.formType] || DEFAULT_SUBJECTS.contact);
